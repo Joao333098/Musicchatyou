@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Music Player</title>
+    <link rel="icon" type="icon" href="resource/icon/Jacob_profile_picture_icon.ico">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+    <link rel="stylesheet" href="style.css">
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script src="ai-recommendations.js"></script>
+</head>
+<body>
+    <!-- Login/Register Screen -->
+    <div class="auth-screen" id="authScreen">
+        <div class="auth-container">
+            <div class="auth-header">
+                <h1>🎵 YouTube Music Player</h1>
+                <p>Your AI-Powered Music Experience</p>
+            </div>
+            
+            <!-- Login Form -->
+            <form class="auth-form" id="loginForm">
+                <div class="form-group">
+                    <label for="loginNickname">Nickname</label>
+                    <input type="text" id="loginNickname" placeholder="Seu nickname" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Senha</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="auth-button">Entrar</button>
+            </form>
+            
+            <!-- Register Form (Hidden Initially) -->
+            <form class="auth-form hidden" id="registerForm">
+                <div class="form-group">
+                    <label for="registerNickname">Nickname</label>
+                    <input type="text" id="registerNickname" placeholder="Escolha um nickname" required autocomplete="username" minlength="3">
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Senha</label>
+                    <input type="password" id="registerPassword" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="registerPasswordConfirm">Confirmar Senha</label>
+                    <input type="password" id="registerPasswordConfirm" placeholder="••••••••" required autocomplete="new-password" minlength="6">
+                </div>
+                <button type="submit" class="auth-button">Criar Conta</button>
+            </form>
+            
+            <div class="auth-toggle">
+                <span id="authToggleText">Não tem uma conta?</span>
+                <a id="authToggleLink">Cadastre-se</a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="background"></div>
+    <div class="ymp-app" id="mainApp">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="app-logo">
+                <i class='bx bxs-music'></i>
+                <span>MaxFle Player</span>
+            </div>
+            <div class="user-menu">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <button class="logout-btn" id="logoutBtn">Logout</button>
+            </div>
+        </header>
+        
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Album Art Column -->
+            <div class="album-column">
+                <div class="album-art-container">
+                    <img id="albumArt" src="https://via.placeholder.com/300" alt="Album Art">
+                </div>
+                
+                <div class="now-playing-info">
+                    <h2 id="songTitle">Select a song</h2>
+                    <p id="songArtist">No artist</p>
+                </div>
+                
+                <div class="progress-section">
+                    <div class="progress-bar-container" id="progressBar">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                    <div class="time-labels">
+                        <span id="currentTime">0:00</span>
+                        <span id="totalTime">0:00</span>
+                    </div>
+                </div>
+                
+                <div class="player-controls">
+                    <button class="control-btn" id="prevBtn">
+                        <i class='bx bx-skip-previous'></i>
+                    </button>
+                    <button class="control-btn play-btn" id="playPauseBtn">
+                        <i class='bx bx-play'></i>
+                    </button>
+                    <button class="control-btn" id="nextBtn">
+                        <i class='bx bx-skip-next'></i>
+                    </button>
+                </div>
+                
+                <div class="volume-control">
+                    <i class='bx bx-volume-low'></i>
+                    <div class="volume-slider" id="volumeSlider">
+                        <div class="volume-fill" id="volumeFill"></div>
+                    </div>
+                    <i class='bx bx-volume-full'></i>
+                </div>
+            </div>
+            
+            <!-- Playlist Column -->
+            <div class="playlist-column">
+                <div class="playlist-header">
+                    <h3>Minha Playlist</h3>
+                    <div class="search-bar">
+                        <input type="text" class="search-input" id="playlistSearch" placeholder="Pesquisar músicas...">
+                        <i class='bx bx-search search-icon'></i>
+                    </div>
+                </div>
+                
+                <div class="playlist-content" id="playlistContent">
+                    <!-- Songs will be rendered here -->
+                </div>
+            </div>
+            
+            <!-- YouTube Search & AI Recommendations Column -->
+            <div class="recommendations-column">
+                <div class="recommendations-header">
+                    <h3>MaxFle Search</h3>
+                    <div class="ai-badge">
+                        <i class='bx bx-search-alt'></i>
+                        <span>Buscar</span>
+                    </div>
+                </div>
+                
+                <div class="search-bar" style="margin-bottom: 20px;">
+                    <input type="text" class="search-input" id="youtubeSearchInput" placeholder="Pesquisar no YouTube...">
+                    <i class='bx bx-search search-icon'></i>
+                </div>
+                
+                <div class="playlist-content" id="searchResults" style="max-height: 300px; margin-bottom: 24px;">
+                    <p style="text-align: center; color: var(--text-tertiary); margin-top: 24px;">
+                        Pesquise músicas para adicionar à sua playlist
+                    </p>
+                </div>
+                
+                <div style="border-top: 1px solid var(--glass-border); padding-top: 24px; margin-top: 24px;">
+                    <div class="recommendations-header" style="margin-bottom: 16px;">
+                        <h3 style="font-size: 18px;">Recomendações IA</h3>
+                        <div class="ai-badge">
+                            <i class='bx bx-brain'></i>
+                            <span>PlayAI</span>
+                        </div>
+                    </div>
+                    
+                    <button class="generate-btn" id="generateBtn">
+                        <i class='bx bx-sparkles'></i>
+                        Gerar Recomendações
+                    </button>
+                    
+                    <div class="playlist-content" id="recommendationsContent">
+                        <p style="text-align: center; color: var(--text-tertiary); margin-top: 24px;">
+                            Ouça músicas para receber recomendações personalizadas!
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Hidden YouTube Player -->
+        <div style="display: none;">
+            <div id="player"></div>
+        </div>
+
+            <div class="floating-settings">
+            <button id="settingsBtn" class="settings-btn" title="Configurações">
+                <i class='bx bx-cog'></i>
+            </button>
+            <div id="settingsMenu" class="settings-menu">
+                <div class="settings-header">
+                    <h6><i class='bx bx-cog'></i> Configurações</h6>
+                    <button class="btn-close settings-close-btn"></button>
+                </div>
+                <div class="settings-body">
+                    <button id="settingsExportBtn" class="settings-option-btn" title="Exportar Playlist">
+                        <i class='bx bx-export'></i> Exportar Playlist
+                    </button>
+                    <button id="settingsImportBtn" class="settings-option-btn" title="Importar Playlist">
+                        <i class='bx bx-import'></i> Importar Playlist
+                    </button>
+                    <button id="settingsClearCacheBtn" class="settings-option-btn danger" title="Limpar Cache">
+                        <i class='bx bx-trash'></i> Limpar Cache
+                    </button>
+                    <div class="settings-divider"></div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="albumArtSpinToggle" checked>
+                        <label class="form-check-label" for="albumArtSpinToggle">Rotação do Álbum</label>
+                    </div>
+                </div>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json,.txt,text/plain" style="display: none;">
+        </div>
+    </div>
+    <script src="script.js"></script>
+    <script src="integration.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
+</body>
+</html>
